@@ -23,15 +23,16 @@ async function main(): Promise<void> {
     );
 
     const accounts = rows as { password_hash: string }[];
+    const account = accounts[0];
 
-    if (accounts.length === 0) {
+    if (!account) {
       console.log("Account not found.");
       return;
     }
 
     const matches = await bcrypt.compare(
       password,
-      accounts[0].password_hash
+      account.password_hash
     );
 
     console.log(

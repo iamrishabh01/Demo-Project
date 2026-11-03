@@ -23,10 +23,9 @@ import {
   DeleteOutlined,
 } from "@mui/icons-material";
 
-import DOMPurify from "dompurify";
-
 import type { User } from "../../types";
 import { getFileUrl } from "../../utils/fileUtils";
+import { htmlToPlainText } from "../../utils/htmlToPlainText";
 
 import type {
   UserFileReference,
@@ -195,10 +194,7 @@ function UserList({
                 const isDeleting =
                   deletingUserId === user.id;
 
-                // Sanitize rich-text HTML before rendering.
-                const safeAddress = user.address
-                  ? DOMPurify.sanitize(user.address)
-                  : "";
+                const addressText = htmlToPlainText(user.address);
 
                 return (
                   <TableRow
@@ -270,13 +266,10 @@ function UserList({
                     </TableCell>
 
                     <TableCell>
-                      {safeAddress ? (
-                        <div
-                          className="user-list__address"
-                          dangerouslySetInnerHTML={{
-                            __html: safeAddress,
-                          }}
-                        />
+                      {addressText ? (
+                        <div className="user-list__address">
+                          {addressText}
+                        </div>
                       ) : (
                         <span className="user-list__muted">-</span>
                       )}
