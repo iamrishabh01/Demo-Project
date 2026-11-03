@@ -5,7 +5,6 @@ interface Bucket {
   resetAt: number;
 }
 
-const buckets = new Map<string, Bucket>();
 
 interface RateLimitOptions {
   windowMs: number;
@@ -14,6 +13,8 @@ interface RateLimitOptions {
 }
 
 export function createRateLimiter(options: RateLimitOptions): RequestHandler {
+  const buckets = new Map<string, Bucket>();
+
   return (req: Request, res, next): void => {
     const now = Date.now();
     const key = req.ip || req.socket.remoteAddress || "unknown";
