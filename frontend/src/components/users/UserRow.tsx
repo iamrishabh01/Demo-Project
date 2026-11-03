@@ -4,6 +4,7 @@ import UserActions from "./UserActions";
 import UserStatusBadge from "./UserStatusBadge";
 import GenderBadge from "./GenderBadge";
 import { getFileUrl } from "../../utils/fileUtils";
+import { htmlToPlainText } from "../../utils/htmlToPlainText";
 
 interface UserRowProps {
   user: User;
@@ -69,12 +70,7 @@ export default function UserRow({
       <td>{user.department_name || "—"}</td>
       <td>{user.city || "—"}</td>
       <td className="address-cell">
-        <div
-          className="address-content"
-          dangerouslySetInnerHTML={{
-            __html: user.address || "—",
-          }}
-        />
+        <div className="address-content">{htmlToPlainText(user.address) || "—"}</div>
       </td>
       <td>
         {user.joined_date
