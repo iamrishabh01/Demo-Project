@@ -6,5 +6,5 @@ export function htmlToPlainText(value: string | null | undefined): string {
   if (!value) return "";
 
   const parsed = new DOMParser().parseFromString(value, "text/html");
-  return (parsed.body.textContent || "").replace(/\\s+/g, " ").trim();
+  return (parsed.body.textContent || "").replace(/\s+/g, " ").trim();
 }
