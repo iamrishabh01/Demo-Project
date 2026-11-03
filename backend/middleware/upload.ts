@@ -80,6 +80,53 @@ type DetectedFileType = {
   mime: string;
 };
 
+async function isDocxPackage(filePath: string): Promise<boolean> {
+  const archive = await fsPromises.readFile(filePath);
+  const eocdSignature = 0x06054b50;
+  const centralDirectorySignature = 0x02014b50;
+  const minimumEocdLength = 22;
+  const maxCommentLength = 0xffff;
+  const searchStart = Math.max(0, archive.length - minimumEocdLength - maxCommentLength);
+  let eocdOffset = -1;
+
+  for (let offset = archive.length - minimumEocdLength; offset >= searchStart; offset -= 1) {
+    if (archive.readUInt32LE(offset) === eocdSignature) {
+      eocdOffset = offset;
+      break;
+    }
+  }
+
+  if (eocdOffset < 0) return false;
+
+  const entryCount = archive.readUInt16LE(eocdOffset + 10);
+  const centralDirectoryOffset = archive.readUInt32LE(eocdOffset + 16);
+  let cursor = centralDirectoryOffset;
+  const requiredEntries = new Set(["[Content_Types].xml", "word/document.xml"]);
+
+  for (let index = 0; index < entryCount; index += 1) {
+    if (
+      cursor + 46 > archive.length ||
+      archive.readUInt32LE(cursor) !== centralDirectorySignature
+    ) {
+      return false;
+    }
+
+    const fileNameLength = archive.readUInt16LE(cursor + 28);
+    const extraLength = archive.readUInt16LE(cursor + 30);
+    const commentLength = archive.readUInt16LE(cursor + 32);
+    const fileNameStart = cursor + 46;
+    const fileNameEnd = fileNameStart + fileNameLength;
+
+    if (fileNameEnd > archive.length) return false;
+
+    const entryName = archive.toString("utf8", fileNameStart, fileNameEnd);
+    requiredEntries.delete(entryName);
+    cursor = fileNameEnd + extraLength + commentLength;
+  }
+
+  return requiredEntries.size === 0;
+}
+
 async function detectFileType(filePath: string): Promise<DetectedFileType | null> {
   const handle = await fsPromises.open(filePath, "r");
   try {
@@ -109,10 +156,16 @@ async function detectFileType(filePath: string): Promise<DetectedFileType | null
     ) {
       return { extension: "doc", mime: "application/msword" };
     }
-    // DOCX is an Office Open XML ZIP package. The ZIP signature is checked
-    // here; production deployments should additionally inspect the archive
-    // for [Content_Types].xml and word/document.xml before accepting it.
-    if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) {
+    // DOCX is a ZIP package; require its mandatory Office Open XML entries,
+    // rather than accepting an arbitrary ZIP file with a .docx extension.
+    if (
+      bytes.length >= 4 &&
+      bytes[0] === 0x50 &&
+      bytes[1] === 0x4b &&
+      bytes[2] === 0x03 &&
+      bytes[3] === 0x04 &&
+      await isDocxPackage(filePath)
+    ) {
       return {
         extension: "docx",
         mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
