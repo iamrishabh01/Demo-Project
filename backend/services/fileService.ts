@@ -1,10 +1,11 @@
 
+import fs from "node:fs/promises";
 import path from "node:path";
 import type { Pool, PoolConnection } from "mysql2/promise";
 import type { UserFileData } from "../repositories/userRepository";
 import db from "../config/database";
 import userRepository from "../repositories/userRepository";
-import { deletePhysicalFile } from "../utils/fileUtils";
+import { deletePhysicalFile } from "../src/utils/fileUtils";
 
 export type UploadedFileType = "profile_picture" | "document";
 
@@ -26,6 +27,71 @@ export interface SavedFile {
 
 type DatabaseConnection = Pool | PoolConnection;
 
+const isAllowedUploadSignature = (
+  fileType: UploadedFileType,
+  buffer: Buffer
+): boolean => {
+  if (fileType === "profile_picture") {
+    return (
+      (buffer.length >= 8 &&
+        buffer[0] === 0xff &&
+        buffer[1] === 0xd8) ||
+      (buffer.length >= 8 &&
+        buffer[0] === 0x89 &&
+        buffer[1] === 0x50 &&
+        buffer[2] === 0x4e &&
+        buffer[3] === 0x47 &&
+        buffer[4] === 0x0d &&
+        buffer[5] === 0x0a &&
+        buffer[6] === 0x1a &&
+        buffer[7] === 0x0a) ||
+      (buffer.length >= 12 &&
+        buffer[0] === 0x52 &&
+        buffer[1] === 0x49 &&
+        buffer[2] === 0x46 &&
+        buffer[3] === 0x46 &&
+        buffer[8] === 0x57 &&
+        buffer[9] === 0x45 &&
+        buffer[10] === 0x42 &&
+        buffer[11] === 0x50)
+    );
+  }
+
+  if (fileType === "document") {
+    return (
+      (buffer.length >= 5 &&
+        buffer.subarray(0, 5).toString("ascii") === "%PDF-") ||
+      (buffer.length >= 4 && buffer[0] === 0x50 && buffer[1] === 0x4b) ||
+      (buffer.length >= 8 &&
+        buffer[0] === 0xd0 &&
+        buffer[1] === 0xcf &&
+        buffer[2] === 0x11 &&
+        buffer[3] === 0xe0 &&
+        buffer[4] === 0xa1 &&
+        buffer[5] === 0xb1 &&
+        buffer[6] === 0x1a &&
+        buffer[7] === 0xe1)
+    );
+  }
+
+  return false;
+};
+
+const validateUploadedFile = async (
+  file: Express.Multer.File,
+  fileType: UploadedFileType
+): Promise<void> => {
+  const fileBuffer = await fs.readFile(file.path);
+
+  if (!isAllowedUploadSignature(fileType, fileBuffer)) {
+    await fs.unlink(file.path).catch(() => undefined);
+    throw Object.assign(
+      new Error("Uploaded file content does not match the expected file type."),
+      { statusCode: 400 }
+    );
+  }
+};
+
 const saveUploadedFile = async (
   connection: PoolConnection,
   userId: number,
@@ -33,6 +99,8 @@ const saveUploadedFile = async (
   file: Express.Multer.File | undefined
 ): Promise<number | null> => {
   if (!file) return null;
+
+  await validateUploadedFile(file, fileType);
 
   const fileName = path.basename(file.filename);
   const folder =

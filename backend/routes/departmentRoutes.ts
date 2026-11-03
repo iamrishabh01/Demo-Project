@@ -7,7 +7,7 @@ import {
   validateDepartmentBody,
 } from "../middleware/validation";
 import authenticate from "../middleware/authenticate";
-import authorize from "../middleware/authorize";
+import authorize from "../src/middleware/authorize";
 
 const router: Router = express.Router();
 

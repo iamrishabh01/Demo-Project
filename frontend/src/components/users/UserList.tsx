@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pencil, Trash2, FileText } from "lucide-react";
 import type { User } from "../../types";
 import { getFileUrl } from "../../utils/fileUtils";
+import { htmlToPlainText } from "../../utils/htmlToPlainText";
 
 interface UserFileReference {
   file_path?: string | null;
@@ -177,13 +178,7 @@ export default function UserList({
                   <td>{user.city || "-"}</td>
 
                   <td>
-                    <div
-                      className="user-address"
-                      // Only render HTML that has been sanitized by the backend.
-                      dangerouslySetInnerHTML={{
-                        __html: user.address || "-",
-                      }}
-                    />
+                    <div className="user-address">{htmlToPlainText(user.address) || "-"}</div>
                   </td>
 
                   <td>{formatDate(user.joined_date)}</td>
