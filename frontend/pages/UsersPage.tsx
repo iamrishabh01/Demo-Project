@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { User } from "../src/types/user.types";
+import { htmlToPlainText } from "../src/utils/htmlToPlainText";
 
 const API_URL = "http://localhost:5000";
 
@@ -534,12 +535,7 @@ function UsersPage({ onEditUser }: UsersPageProps) {
                      */}
 
                     <td>
-                      <div
-                        className="user-address"
-                        dangerouslySetInnerHTML={{
-                          __html: user.address || "-",
-                        }}
-                      />
+                      <div className="user-address">{htmlToPlainText(user.address) || "-"}</div>
                     </td>
 
                     {/*
