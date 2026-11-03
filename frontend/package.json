@@ -13,6 +13,7 @@
     "@syncfusion/ej2-material-theme": "^35.1.37",
     "@syncfusion/ej2-react-grids": "^35.1.37",
     "@syncfusion/ej2-react-richtexteditor": "^35.1.37",
+    "dompurify": "^3.4.17",
     "formik": "^2.4.9",
     "lucide-react": "^1.48.0",
     "react": "^19.2.8",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/dompurify": "^3.0.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@typescript-eslint/parser": "^8.72.0",

@@ -1,5 +1,6 @@
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import DOMPurify from "dompurify";
 import { Pencil, Trash2, FileText } from "lucide-react";
 import type { User } from "../../types";
 import { getFileUrl } from "../../utils/fileUtils";
@@ -48,6 +49,7 @@ function formatDate(value: string | null | undefined): string {
   });
 }
 
+
 export default function UserList({
   users,
   selectedUsers,
@@ -57,11 +59,18 @@ export default function UserList({
   onDelete,
   deletingUserId = null,
 }: UserListProps) {
-  const [failedImages, setFailedImages] = useState<number[]>([]);
+  const [failedImages, setFailedImages] = useState<Set<number>>(
+  () => new Set(),
+);
 
-  const allSelected =
-    users.length > 0 &&
-    users.every((user) => selectedUsers.includes(user.id));
+const selectedUserIds = useMemo(
+  () => new Set(selectedUsers),
+  [selectedUsers],
+);
+
+const allSelected =
+  users.length > 0 &&
+  users.every((user) => selectedUserIds.has(user.id));
 
   return (
     <div className="users-table-container">
@@ -126,7 +135,7 @@ export default function UserList({
 
               const showPicture =
                 Boolean(pictureUrl) &&
-                !failedImages.includes(user.id);
+                !failedImages.has(user.id);
 
               return (
                 <tr key={user.id}>
@@ -134,7 +143,7 @@ export default function UserList({
                     <input
                       type="checkbox"
                       aria-label={`Select ${user.name}`}
-                      checked={selectedUsers.includes(user.id)}
+                      checked={selectedUserIds.has(user.id)}
                       onChange={() => onToggleUser(user.id)}
                     />
                   </td>
@@ -146,13 +155,16 @@ export default function UserList({
                           src={pictureUrl}
                           alt={`${user.name} profile`}
                           className="profile-image"
-                          onError={() =>
-                            setFailedImages((current) =>
-                              current.includes(user.id)
-                                ? current
-                                : [...current, user.id],
-                            )
-                          }
+                          onError={() => {
+                          setFailedImages((current) => {
+                          if (current.has(user.id)) return current;
+
+                          const updated = new Set(current);
+                          updated.add(user.id);
+
+                          return updated;
+                        });
+                      }}
                         />
                       ) : null}
 
@@ -179,9 +191,23 @@ export default function UserList({
                   <td>
                     <div
                       className="user-address"
-                      // Only render HTML that has been sanitized by the backend.
                       dangerouslySetInnerHTML={{
-                        __html: user.address || "-",
+                        __html: DOMPurify.sanitize(user.address || "-", {
+                          ALLOWED_TAGS: [
+                            "p",
+                            "br",
+                            "strong",
+                            "b",
+                            "em",
+                            "i",
+                            "u",
+                            "ul",
+                            "ol",
+                            "li",
+                            "span",
+                          ],
+                          ALLOWED_ATTR: [],
+                        }),
                       }}
                     />
                   </td>
