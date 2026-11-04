@@ -42,7 +42,6 @@ export default function Navbar() {
       navigate("/login", { replace: true });
     }
   }
-
   return (
     <nav className="navbar" aria-label="Main navigation">
       <div className="navbar-container">
@@ -51,13 +50,10 @@ export default function Navbar() {
             <h2>User Management System</h2>
           </Link>
         </div>
-
         <div
           id="main-navigation-links"
           className={`nav-links ${mobileOpen ? "mobile-open" : ""}`}
         >
-          
-
           <button
             type="button"
             className="nav-link"
@@ -68,7 +64,6 @@ export default function Navbar() {
             <span>{loggingOut ? "Signing out..." : "Logout"}</span>
           </button>
         </div>
-
         <button
           type="button"
           className="nav-menu-button"
