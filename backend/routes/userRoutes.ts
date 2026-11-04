@@ -8,10 +8,10 @@ import {
   validateBulkUserIds,
 } from "../middleware/validation";
 
-import { userFileUpload } from "../middleware/upload";
+import { userFileUpload } from "../src/middleware/upload";
 import authenticate from "../middleware/authenticate";
-import authorize from "../middleware/authorize";
-import authorizeEmployee from "../middleware/authorizeEmployee";
+import authorize from "../src/middleware/authorize";
+import authorizeEmployee from "../src/middleware/authorizeEmployee";
 
 const router: Router = express.Router();
 

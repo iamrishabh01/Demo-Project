@@ -49,7 +49,6 @@ function formatDate(value: string | null | undefined): string {
   });
 }
 
-
 export default function UserList({
   users,
   selectedUsers,
@@ -60,17 +59,17 @@ export default function UserList({
   deletingUserId = null,
 }: UserListProps) {
   const [failedImages, setFailedImages] = useState<Set<number>>(
-  () => new Set(),
-);
+    () => new Set(),
+  );
 
-const selectedUserIds = useMemo(
-  () => new Set(selectedUsers),
-  [selectedUsers],
-);
+  const selectedUserIds = useMemo(
+    () => new Set(selectedUsers),
+    [selectedUsers],
+  );
 
-const allSelected =
-  users.length > 0 &&
-  users.every((user) => selectedUserIds.has(user.id));
+  const allSelected =
+    users.length > 0 &&
+    users.every((user) => selectedUserIds.has(user.id));
 
   return (
     <div className="users-table-container">
@@ -156,15 +155,15 @@ const allSelected =
                           alt={`${user.name} profile`}
                           className="profile-image"
                           onError={() => {
-                          setFailedImages((current) => {
-                          if (current.has(user.id)) return current;
+                            setFailedImages((current) => {
+                              if (current.has(user.id)) return current;
 
-                          const updated = new Set(current);
-                          updated.add(user.id);
+                              const updated = new Set(current);
+                              updated.add(user.id);
 
-                          return updated;
-                        });
-                      }}
+                              return updated;
+                            });
+                          }}
                         />
                       ) : null}
 

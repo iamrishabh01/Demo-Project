@@ -3,8 +3,8 @@ import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import type { RowDataPacket, ResultSetHeader } from "mysql2";
-import pool from "../config/database";
-import { authConfig } from "../config/auth";
+import pool from "../src/config/database";
+import { authConfig } from "../src/config/auth";
 import type {
   AuthenticatedUser,
   UserRole,

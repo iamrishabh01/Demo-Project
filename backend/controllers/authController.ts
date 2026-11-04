@@ -1,7 +1,7 @@
 
 import type { Request, Response, NextFunction } from "express";
 import authService from "../services/authService";
-import { authConfig } from "../config/auth";
+import { authConfig } from "../src/config/auth";
 
 const REFRESH_COOKIE = "refreshToken";
 
