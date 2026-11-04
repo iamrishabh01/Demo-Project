@@ -29,6 +29,7 @@ import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import PersonAddAlt1Icon from "@mui/icons-material/PersonAddAlt1";
 
 import type { User } from "../../types";
+import { getUserFilePath } from "../../utils/fileUtils";
 import "./UserTable.scss";
 
 export type SortField = "name" | "age" | "is_active" | "joined_date";
@@ -96,7 +97,8 @@ function resolveUploadUrl(
 }
 
 function getProfilePicture(user: User): string | undefined {
-  return resolveUploadUrl(user.profile_picture, "profile-pictures");
+  const profilePicturePath = getUserFilePath(user, "profile_picture");
+  return resolveUploadUrl(profilePicturePath, "profile-pictures");
 }
 
 function SortLabel({
