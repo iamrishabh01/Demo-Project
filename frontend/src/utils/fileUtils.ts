@@ -30,11 +30,44 @@ export function getFileUrl(
     return path;
   }
 
-  const normalizedPath = path.startsWith("/")
-    ? path
-    : `/${path}`;
+  const normalizedPath = path.replace(/\\/g, "/");
+  const withLeadingSlash = normalizedPath.startsWith("/")
+    ? normalizedPath
+    : `/${normalizedPath}`;
 
-  return `${API_BASE_URL}${normalizedPath}`;
+  return `${API_BASE_URL}${withLeadingSlash}`;
+}
+
+export interface UserFilePathSource {
+  profile_picture?: string | { file_path?: string | null } | null;
+  document?: string | { file_path?: string | null } | null;
+  files?: Array<{
+    file_type?: string | null;
+    file_path?: string | null;
+  }>;
+}
+
+export function getUserFilePath(
+  user: UserFilePathSource | null | undefined,
+  fileType: "profile_picture" | "document",
+): string | null {
+  if (!user) return null;
+
+  const directValue = user[fileType];
+
+  if (typeof directValue === "string") {
+    return directValue || null;
+  }
+
+  if (typeof directValue === "object" && directValue !== null) {
+    return directValue.file_path ?? null;
+  }
+
+  const fallbackFile = user.files?.find(
+    (file) => file.file_type === fileType,
+  );
+
+  return fallbackFile?.file_path ?? null;
 }
 
 export function formatFileSize(

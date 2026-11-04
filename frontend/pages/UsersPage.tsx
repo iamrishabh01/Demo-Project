@@ -89,65 +89,65 @@ function UsersPage({ onEditUser }: UsersPageProps) {
 
   const getProfilePictureUrl = (user: LegacyUser): string | null => {
     const profilePicture = user?.profile_picture;
+    const profileFilePath =
+      typeof profilePicture === "string"
+        ? profilePicture
+        : profilePicture && typeof profilePicture === "object"
+          ? profilePicture.file_path ?? null
+          : null;
 
-    if (!profilePicture) {
+    const fallbackProfilePath =
+      user.files?.find((file) => file.file_type === "profile_picture")
+        ?.file_path ?? null;
+
+    const filePath = profileFilePath || fallbackProfilePath;
+
+    if (!filePath) {
       return null;
     }
 
-    // New normalized file object
-    if (typeof profilePicture === "object" && profilePicture.file_path) {
-      const filePath = profilePicture.file_path;
-
-      if (filePath.startsWith("http://") || filePath.startsWith("https://")) {
-        return filePath;
-      }
-
-      return `${API_URL}${filePath}`;
+    if (filePath.startsWith("http://") || filePath.startsWith("https://")) {
+      return filePath;
     }
 
-    // Old/string format
+    const normalizedPath = filePath.replace(/\\/g, "/");
+    const withLeadingSlash = normalizedPath.startsWith("/")
+      ? normalizedPath
+      : `/${normalizedPath}`;
 
-    if (typeof profilePicture === "string") {
-      if (
-        profilePicture.startsWith("http://") ||
-        profilePicture.startsWith("https://")
-      ) {
-        return profilePicture;
-      }
-
-      return `${API_URL}${profilePicture}`;
-    }
-
-    return null;
+    return `${API_URL}${withLeadingSlash}`;
   };
 
   // DOCUMENT URL
   const getDocumentUrl = (user: LegacyUser): string | null => {
     const document = user?.document;
+    const documentFilePath =
+      typeof document === "string"
+        ? document
+        : document && typeof document === "object"
+          ? document.file_path ?? null
+          : null;
 
-    if (!document) {
+    const fallbackDocumentPath =
+      user.files?.find((file) => file.file_type === "document")?.file_path ??
+      null;
+
+    const filePath = documentFilePath || fallbackDocumentPath;
+
+    if (!filePath) {
       return null;
     }
 
-    if (typeof document === "object" && document.file_path) {
-      const filePath = document.file_path;
-
-      if (filePath.startsWith("http://") || filePath.startsWith("https://")) {
-        return filePath;
-      }
-
-      return `${API_URL}${filePath}`;
+    if (filePath.startsWith("http://") || filePath.startsWith("https://")) {
+      return filePath;
     }
 
-    if (typeof document === "string") {
-      if (document.startsWith("http://") || document.startsWith("https://")) {
-        return document;
-      }
+    const normalizedPath = filePath.replace(/\\/g, "/");
+    const withLeadingSlash = normalizedPath.startsWith("/")
+      ? normalizedPath
+      : `/${normalizedPath}`;
 
-      return `${API_URL}${document}`;
-    }
-
-    return null;
+    return `${API_URL}${withLeadingSlash}`;
   };
 
   // SELECT SINGLE USER

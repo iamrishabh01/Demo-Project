@@ -108,21 +108,29 @@ export default function UserList({
             </tr>
           ) : (
             users.map((user) => {
-              const picturePath = getFileReference(
-                user.profile_picture as
-                  | string
-                  | UserFileReference
-                  | null
-                  | undefined,
-              );
+              const picturePath =
+                getFileReference(
+                  user.profile_picture as
+                    | string
+                    | UserFileReference
+                    | null
+                    | undefined,
+                ) ??
+                user.files?.find((file) => file.file_type === "profile_picture")
+                  ?.file_path ??
+                null;
 
-              const documentPath = getFileReference(
-                user.document as
-                  | string
-                  | UserFileReference
-                  | null
-                  | undefined,
-              );
+              const documentPath =
+                getFileReference(
+                  user.document as
+                    | string
+                    | UserFileReference
+                    | null
+                    | undefined,
+                ) ??
+                user.files?.find((file) => file.file_type === "document")
+                  ?.file_path ??
+                null;
 
               const pictureUrl = picturePath
                 ? getFileUrl(picturePath)
