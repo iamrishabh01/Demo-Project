@@ -15,6 +15,8 @@ import {
 import UsersToolbar from "../components/users/UsersToolbar";
 import UserForm from "../components/users/UserForm";
 import UserTable from "../components/users/UserTable";
+import UserProfileDrawer from "../components/users/UserProfileDrawer";
+import { incrementProfileView, readProfileViewCounts, removeProfileViews } from "../utils/profileViewStorage";
 import BulkActionsBar from "../components/users/BulkActionsBar";
 
 import type {
@@ -54,6 +56,9 @@ export default function UsersPage() {
   // --------------------------------------------------
 
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
+
+  const [selectedProfile, setSelectedProfile] = useState<User | null>(null);
+  const [profileViewCounts, setProfileViewCounts] = useState<Record<number, number>>(() => readProfileViewCounts());
 
   const [editingUser, setEditingUser] = useState<User | null>(null);
 
@@ -164,6 +169,16 @@ export default function UsersPage() {
     setIsFormOpen(true);
   }
 
+  function handleOpenProfile(user: User): void {
+    const nextCounts = incrementProfileView(user.id);
+    setProfileViewCounts(nextCounts);
+    setSelectedProfile(user);
+  }
+
+  function handleCloseProfile(): void {
+    setSelectedProfile(null);
+  }
+
   function handleCloseForm(): void {
     if (saving) return;
 
@@ -258,6 +273,9 @@ export default function UsersPage() {
 
     try {
       await removeUser(user.id);
+      removeProfileViews([user.id]);
+      setProfileViewCounts(readProfileViewCounts());
+      if (selectedProfile?.id === user.id) setSelectedProfile(null);
 
       setSelectedUsers((current) =>
         current.filter((id) => id !== user.id),
@@ -293,6 +311,9 @@ export default function UsersPage() {
       const count = selectedUsers.length;
 
       await removeUsers(selectedUsers);
+      removeProfileViews(selectedUsers);
+      setProfileViewCounts(readProfileViewCounts());
+      if (selectedProfile && selectedUsers.includes(selectedProfile.id)) setSelectedProfile(null);
       clearSelection();
 
       setSuccessMessage(
@@ -391,6 +412,15 @@ export default function UsersPage() {
         sortDirection={sortDirection}
         onSort={handleSort}
         loading={loading}
+        profileViewCounts={profileViewCounts}
+        onOpenProfile={handleOpenProfile}
+      />
+
+      <UserProfileDrawer
+        open={selectedProfile !== null}
+        user={selectedProfile}
+        viewCount={selectedProfile ? profileViewCounts[selectedProfile.id] ?? 0 : 0}
+        onClose={handleCloseProfile}
       />
 
       {/* Add / Edit user modal */}
