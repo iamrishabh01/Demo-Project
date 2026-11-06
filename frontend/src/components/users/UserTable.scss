@@ -141,6 +141,28 @@ $primary: #334155;
     gap: 4px;
   }
 
+  &__view-action {
+    color: #475569 !important;
+
+    &:hover {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+  }
+
+  &__view-count {
+    display: inline-flex;
+    min-width: 28px;
+    justify-content: center;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
   &__edit-action {
     color: #475569 !important;
 
