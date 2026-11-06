@@ -104,6 +104,15 @@ function getProfilePicture(user: User): string | undefined {
   return resolveUploadUrl(profilePicturePath, "profile-pictures");
 }
 
+function formatAddress(value?: string | null): string {
+  if (!value?.trim()) return "—";
+
+  // Addresses may be stored as rich-text HTML. Parse it as text so tags
+  // are removed safely and markup is never rendered in the table.
+  const parsed = new DOMParser().parseFromString(value, "text/html");
+  return parsed.body.textContent?.replace(/\\s+/g, " ").trim() || "—";
+}
+
 function SortLabel({
   field,
   label,
@@ -205,7 +214,27 @@ export default function UserTable({
       elevation={0}
       className="user-table__paper"
     >
-      <Table stickyHeader aria-label="User management table">
+      <Table
+        stickyHeader
+        aria-label="User management table"
+        className="user-table__table"
+        sx={{ tableLayout: "fixed", minWidth: 1700 }}
+      >
+        <colgroup>
+          <col style={{ width: 52 }} />
+          <col style={{ width: 200 }} />
+          <col style={{ width: 180 }} />
+          <col style={{ width: 150 }} />
+          <col style={{ width: 80 }} />
+          <col style={{ width: 130 }} />
+          <col style={{ width: 320 }} />
+          <col style={{ width: 110 }} />
+          <col style={{ width: 150 }} />
+          <col style={{ width: 110 }} />
+          <col style={{ width: 110 }} />
+          <col style={{ width: 120 }} />
+          <col style={{ width: 140 }} />
+        </colgroup>
         <TableHead>
           <TableRow>
             <TableCell padding="checkbox" className="user-table__checkbox-cell">
@@ -349,7 +378,7 @@ export default function UserTable({
                 <TableCell>{user.city || "—"}</TableCell>
                 <TableCell className="user-table__address-cell">
                   <span className="user-table__address">
-                    {user.address?.trim() || "—"}
+                    {formatAddress(user.address)}
                   </span>
                 </TableCell>
                 <TableCell>{user.gender || "—"}</TableCell>
