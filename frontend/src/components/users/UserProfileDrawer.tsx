@@ -8,6 +8,7 @@ import {
 } from "@mui/material";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
+import "./UserProfileDrawer.scss";
 
 import type { User } from "../../types";
 import { getFileUrl, getUserFilePath } from "../../utils/fileUtils";
