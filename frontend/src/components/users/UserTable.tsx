@@ -245,6 +245,7 @@ export default function UserTable({
             </TableCell>
 
             <TableCell>City</TableCell>
+            <TableCell className="user-table__address-heading">Address</TableCell>
             <TableCell>Gender</TableCell>
 
             <TableCell>
@@ -346,6 +347,11 @@ export default function UserTable({
 
                 <TableCell>{user.age ?? "—"}</TableCell>
                 <TableCell>{user.city || "—"}</TableCell>
+                <TableCell className="user-table__address-cell">
+                  <span className="user-table__address">
+                    {user.address?.trim() || "—"}
+                  </span>
+                </TableCell>
                 <TableCell>{user.gender || "—"}</TableCell>
 
                 <TableCell>
