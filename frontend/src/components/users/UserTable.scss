@@ -15,6 +15,37 @@ $primary: #334155;
     background: $surface;
   }
 
+  &__table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  &__table .MuiTableCell-root {
+    box-sizing: border-box;
+    padding: 14px 16px;
+    vertical-align: middle;
+  }
+
+  &__address-heading {
+    min-width: 280px;
+  }
+
+  &__address-cell {
+    min-width: 280px;
+    white-space: normal !important;
+  }
+
+  &__address {
+    display: block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: normal;
+    line-height: 1.5;
+    color: #334155;
+  }
+
   &__row {
     transition: background-color 150ms ease;
 
