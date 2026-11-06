@@ -39,7 +39,7 @@ function formatAddress(value?: string | null): string {
   const normalizedHtml = value
     .replace(/<\s*br\s*\/?\s*>/gi, " ")
     .replace(/<\/\s*(p|div|li|h[1-6])\s*>/gi, " ")
-    .replace(/<\\s*li\\b[^>]*>/gi, " ");
+    .replace(/<\s*li\b[^>]*>/gi, " ");
   const parsed = new DOMParser().parseFromString(normalizedHtml, "text/html");
 
   return parsed.body.textContent?.replace(/\s+/g, " ").trim() || "—";
