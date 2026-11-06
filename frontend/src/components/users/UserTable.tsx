@@ -24,7 +24,7 @@ import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
-import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import PersonAddAlt1Icon from "@mui/icons-material/PersonAddAlt1";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
@@ -400,23 +400,30 @@ export default function UserTable({
                 </TableCell>
 
                 <TableCell>
-                  {user.document ? (
-                    <Tooltip title="Open document">
-                      <IconButton
-                        component="a"
-                        href={resolveUploadUrl(user.document, "documents")}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        size="small"
-                        aria-label={`Open document for ${user.name}`}
-                        className="user-table__document-button"
-                      >
-                        <DescriptionOutlinedIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  ) : (
-                    <span className="user-table__no-document">—</span>
-                  )}
+                  {(() => {
+                    const documentPath = getUserFilePath(user, "document");
+                    const documentUrl = resolveUploadUrl(documentPath, "documents");
+                    const documentName =
+                      user.files?.find((file) => file.file_type === "document")
+                        ?.original_name || "document";
+
+                    return documentUrl ? (
+                      <Tooltip title={`Download ${documentName}`}>
+                        <IconButton
+                          component="a"
+                          href={documentUrl}
+                          download={documentName}
+                          size="small"
+                          aria-label={`Download document for ${user.name}`}
+                          className="user-table__document-button"
+                        >
+                          <DownloadOutlinedIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    ) : (
+                      <span className="user-table__no-document">—</span>
+                    );
+                  })()}
                 </TableCell>
 
                 <TableCell align="center">
