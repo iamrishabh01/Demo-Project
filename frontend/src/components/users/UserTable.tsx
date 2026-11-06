@@ -27,6 +27,7 @@ import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import PersonAddAlt1Icon from "@mui/icons-material/PersonAddAlt1";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
 import type { User } from "../../types";
 import { getUserFilePath } from "../../utils/fileUtils";
@@ -49,6 +50,8 @@ export interface UserTableProps {
   sortDirection: SortDirection;
   onSort: (field: SortField) => void;
   loading: boolean;
+  profileViewCounts: Record<number, number>;
+  onOpenProfile: (user: User) => void;
 }
 
 function formatDate(value?: string | null): string {
@@ -151,6 +154,8 @@ export default function UserTable({
   sortDirection,
   onSort,
   loading,
+  profileViewCounts,
+  onOpenProfile,
 }: UserTableProps) {
   const [failedImages, setFailedImages] = useState<number[]>([]);
 
@@ -263,6 +268,7 @@ export default function UserTable({
             </TableCell>
 
             <TableCell>Documents</TableCell>
+            <TableCell align="center">Profile Views</TableCell>
             <TableCell align="right">Actions</TableCell>
           </TableRow>
         </TableHead>
@@ -378,8 +384,24 @@ export default function UserTable({
                   )}
                 </TableCell>
 
+                <TableCell align="center">
+                  <span className="user-table__view-count" aria-label={`${profileViewCounts[user.id] ?? 0} profile views`}>
+                    {profileViewCounts[user.id] ?? 0}
+                  </span>
+                </TableCell>
+
                 <TableCell align="right">
                   <Box className="user-table__actions">
+                    <Tooltip title="View profile">
+                      <IconButton
+                        size="small"
+                        onClick={() => onOpenProfile(user)}
+                        aria-label={`View profile of ${user.name}`}
+                        className="user-table__view-action"
+                      >
+                        <VisibilityOutlinedIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
                     <Tooltip title="Edit user">
                       <IconButton
                         size="small"
