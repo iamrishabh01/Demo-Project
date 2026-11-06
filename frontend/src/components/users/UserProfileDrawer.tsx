@@ -37,12 +37,12 @@ function formatAddress(value?: string | null): string {
   // Preserve spacing between rich-text blocks, then decode entities and
   // return plain text. Never render user-provided HTML as markup.
   const normalizedHtml = value
-    .replace(/<\\s*br\\s*\\/?\\s*>/gi, " ")
-    .replace(/<\\/\\s*(p|div|li|h[1-6])\\s*>/gi, " ")
+    .replace(/<\s*br\s*\/?\s*>/gi, " ")
+    .replace(/<\/\s*(p|div|li|h[1-6])\s*>/gi, " ")
     .replace(/<\\s*li\\b[^>]*>/gi, " ");
   const parsed = new DOMParser().parseFromString(normalizedHtml, "text/html");
 
-  return parsed.body.textContent?.replace(/\\s+/g, " ").trim() || "—";
+  return parsed.body.textContent?.replace(/\s+/g, " ").trim() || "—";
 }
 
 function Detail({ label, value }: { label: string; value?: string | number | null }) {
