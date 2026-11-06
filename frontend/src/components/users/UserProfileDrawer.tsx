@@ -54,7 +54,7 @@ export default function UserProfileDrawer({
       anchor="right"
       open={open}
       onClose={onClose}
-      PaperProps={{ className: "user-profile-drawer", sx: { width: { xs: "100%", sm: 420 }, maxWidth: "100%" } }}
+      slotProps={{ paper: { className: "user-profile-drawer", sx: { width: { xs: "100%", sm: 420 }, maxWidth: "100%" } } }}
     >
       {user && (
         <Box className="user-profile-drawer__content">
