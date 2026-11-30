@@ -1,0 +1,117 @@
+.user-profile-drawer {
+  &__content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    color: #111827;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 24px;
+  }
+
+  &__eyebrow {
+    color: #64748b;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+  }
+
+  &__title {
+    margin-top: 4px !important;
+    color: #111827;
+    font-weight: 700 !important;
+  }
+
+  &__identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 24px 26px;
+  }
+
+  &__avatar {
+    width: 88px !important;
+    height: 88px !important;
+    margin-bottom: 14px;
+    background: #e2e8f0 !important;
+    color: #334155 !important;
+  }
+
+  &__name {
+    color: #111827;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    text-align: center;
+  }
+
+  &__email {
+    margin-top: 4px !important;
+    color: #64748b;
+    font-size: 13px !important;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  &__views {
+    margin-top: 12px !important;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+  }
+
+  &__section {
+    display: grid;
+    gap: 16px;
+    padding: 22px 24px;
+  }
+
+  &__section-title {
+    margin-bottom: 2px !important;
+    color: #111827;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+  }
+
+  &__detail {
+    display: grid;
+    grid-template-columns: minmax(88px, 112px) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  &__label {
+    color: #64748b;
+    font-size: 12px !important;
+  }
+
+  &__value {
+    min-width: 0;
+    color: #1f2937;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1.6 !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+
+  @media (max-width: 360px) {
+    &__section {
+      padding-right: 18px;
+      padding-left: 18px;
+    }
+
+    &__detail {
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 8px;
+    }
+  }
+}

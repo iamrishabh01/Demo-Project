@@ -24,9 +24,10 @@ import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
-import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import PersonAddAlt1Icon from "@mui/icons-material/PersonAddAlt1";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
 import type { User } from "../../types";
 import { getUserFilePath } from "../../utils/fileUtils";
@@ -49,6 +50,8 @@ export interface UserTableProps {
   sortDirection: SortDirection;
   onSort: (field: SortField) => void;
   loading: boolean;
+  profileViewCounts: Record<number, number>;
+  onOpenProfile: (user: User) => void;
 }
 
 function formatDate(value?: string | null): string {
@@ -101,6 +104,15 @@ function getProfilePicture(user: User): string | undefined {
   return resolveUploadUrl(profilePicturePath, "profile-pictures");
 }
 
+function formatAddress(value?: string | null): string {
+  if (!value?.trim()) return "—";
+
+  // Addresses may be stored as rich-text HTML. Parse it as text so tags
+  // are removed safely and markup is never rendered in the table.
+  const parsed = new DOMParser().parseFromString(value, "text/html");
+  return parsed.body.textContent?.replace(/\\s+/g, " ").trim() || "—";
+}
+
 function SortLabel({
   field,
   label,
@@ -151,6 +163,8 @@ export default function UserTable({
   sortDirection,
   onSort,
   loading,
+  profileViewCounts,
+  onOpenProfile,
 }: UserTableProps) {
   const [failedImages, setFailedImages] = useState<number[]>([]);
 
@@ -200,7 +214,27 @@ export default function UserTable({
       elevation={0}
       className="user-table__paper"
     >
-      <Table stickyHeader aria-label="User management table">
+      <Table
+        stickyHeader
+        aria-label="User management table"
+        className="user-table__table"
+        sx={{ tableLayout: "fixed", minWidth: 1700 }}
+      >
+        <colgroup>
+          <col style={{ width: 52 }} />
+          <col style={{ width: 200 }} />
+          <col style={{ width: 180 }} />
+          <col style={{ width: 150 }} />
+          <col style={{ width: 80 }} />
+          <col style={{ width: 130 }} />
+          <col style={{ width: 320 }} />
+          <col style={{ width: 110 }} />
+          <col style={{ width: 150 }} />
+          <col style={{ width: 110 }} />
+          <col style={{ width: 110 }} />
+          <col style={{ width: 120 }} />
+          <col style={{ width: 140 }} />
+        </colgroup>
         <TableHead>
           <TableRow>
             <TableCell padding="checkbox" className="user-table__checkbox-cell">
@@ -240,6 +274,7 @@ export default function UserTable({
             </TableCell>
 
             <TableCell>City</TableCell>
+            <TableCell className="user-table__address-heading">Address</TableCell>
             <TableCell>Gender</TableCell>
 
             <TableCell>
@@ -263,6 +298,7 @@ export default function UserTable({
             </TableCell>
 
             <TableCell>Documents</TableCell>
+            <TableCell align="center">Profile Views</TableCell>
             <TableCell align="right">Actions</TableCell>
           </TableRow>
         </TableHead>
@@ -340,6 +376,11 @@ export default function UserTable({
 
                 <TableCell>{user.age ?? "—"}</TableCell>
                 <TableCell>{user.city || "—"}</TableCell>
+                <TableCell className="user-table__address-cell">
+                  <span className="user-table__address">
+                    {formatAddress(user.address)}
+                  </span>
+                </TableCell>
                 <TableCell>{user.gender || "—"}</TableCell>
 
                 <TableCell>
@@ -359,27 +400,50 @@ export default function UserTable({
                 </TableCell>
 
                 <TableCell>
-                  {user.document ? (
-                    <Tooltip title="Open document">
-                      <IconButton
-                        component="a"
-                        href={resolveUploadUrl(user.document, "documents")}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        size="small"
-                        aria-label={`Open document for ${user.name}`}
-                        className="user-table__document-button"
-                      >
-                        <DescriptionOutlinedIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  ) : (
-                    <span className="user-table__no-document">—</span>
-                  )}
+                  {(() => {
+                    const documentPath = getUserFilePath(user, "document");
+                    const documentUrl = resolveUploadUrl(documentPath, "documents");
+                    const documentName =
+                      user.files?.find((file) => file.file_type === "document")
+                        ?.original_name || "document";
+
+                    return documentUrl ? (
+                      <Tooltip title={`Download ${documentName}`}>
+                        <IconButton
+                          component="a"
+                          href={documentUrl}
+                          download={documentName}
+                          size="small"
+                          aria-label={`Download document for ${user.name}`}
+                          className="user-table__document-button"
+                        >
+                          <DownloadOutlinedIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    ) : (
+                      <span className="user-table__no-document">—</span>
+                    );
+                  })()}
+                </TableCell>
+
+                <TableCell align="center">
+                  <span className="user-table__view-count" aria-label={`${profileViewCounts[user.id] ?? 0} profile views`}>
+                    {profileViewCounts[user.id] ?? 0}
+                  </span>
                 </TableCell>
 
                 <TableCell align="right">
                   <Box className="user-table__actions">
+                    <Tooltip title="View profile">
+                      <IconButton
+                        size="small"
+                        onClick={() => onOpenProfile(user)}
+                        aria-label={`View profile of ${user.name}`}
+                        className="user-table__view-action"
+                      >
+                        <VisibilityOutlinedIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
                     <Tooltip title="Edit user">
                       <IconButton
                         size="small"
