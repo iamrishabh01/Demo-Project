@@ -31,6 +31,17 @@ app.use(
   "/uploads/profile-pictures",
   express.static(path.resolve(process.cwd(), "uploads", "profile-pictures"))
 );
+app.use(
+  "/uploads/documents",
+  express.static(
+    path.resolve(process.cwd(), "uploads", "documents"),
+    {
+      setHeaders: (res) => {
+        res.setHeader("Content-Disposition", "attachment");
+      },
+    }
+  )
+);
 
 app.get("/", (_req, res) => {
   res.status(200).json({
